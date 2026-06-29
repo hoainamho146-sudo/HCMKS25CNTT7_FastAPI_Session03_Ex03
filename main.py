@@ -46,29 +46,49 @@ books = [
 ]
 
 
-@app.get("/health")
-def check_health():
-    return {"message": "Library API is running"}
+@app.get("/books/statistics")
+def get_statistics():
+    total_books = len(books)
+    available_books = 0
+    borrowed_books = 0
 
-
-@app.get("/books")
-def get_books():
-    return books
-
-
-@app.get("/books/available")
-def get_available_books():
-    result = []
     for book in books:
-        if book["is_available"] == True:
-            result.append(book)
-    return result
+        if book["is_available"]:
+            available_books += 1
+        else:
+            borrowed_books += 1
+
+    return {
+        "total_books": total_books,
+        "available_books": available_books,
+        "borrowed_books": borrowed_books
+    }
 
 
-@app.get("/books/borrowed")
-def get_borrowed_books():
-    result = []
+@app.get("/books/categories")
+def get_categories():
+    categories = []
+
     for book in books:
-        if book["is_available"] == False:
-            result.append(book)
-    return result
+        if book["category"] not in categories:
+            categories.append(book["category"])
+
+    return {
+        "categories": categories
+    }
+
+
+@app.get("/books/latest")
+def get_latest_book():
+    if len(books) == 0:
+        return {
+            "message": "No books available"
+        }
+
+    latest_book = books[0]
+
+    for book in books:
+        if book["year"] > latest_book["year"]:
+            latest_book = book
+
+    return latest_book
